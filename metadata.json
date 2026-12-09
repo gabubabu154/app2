@@ -1,0 +1,6 @@
+{
+  "name": "Nhà Phụ Kiện Club",
+  "description": "Ứng dụng thành viên VIP, tích điểm đổi ưu đãi và săn combo setup góc làm việc công thái học từ nhaphukien.com.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
