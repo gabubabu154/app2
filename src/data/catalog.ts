@@ -19,6 +19,27 @@ export const INITIAL_MEMBER_PROFILE: MemberProfile = {
 
 export const HERO_BANNER_IMAGE = '/src/assets/images/hero_minimalist_workspace_1796802976234.jpg';
 
+export const SAMPLE_DESK_PHOTOS = [
+  {
+    id: 'sample-laptop',
+    title: 'Góc Laptop bàn gỗ',
+    caption: 'Đặt phẳng chưa có giá đỡ',
+    image: '/src/assets/images/sample_desk_laptop_low_1796806170252.jpg',
+  },
+  {
+    id: 'sample-night',
+    title: 'Bàn làm việc ban đêm',
+    caption: 'Thiếu đèn màn hình & thảm',
+    image: '/src/assets/images/sample_desk_night_glare_1796806170212.jpg',
+  },
+  {
+    id: 'sample-minimal',
+    title: 'Góc màn hình rời',
+    caption: 'Cần tối ưu công thái học',
+    image: '/src/assets/images/sample_desk_minimal_upgrade_1796806170297.jpg',
+  },
+];
+
 export const FREESHIP_THRESHOLD = 500000;
 export const STANDARD_SHIPPING_FEE = 30000;
 

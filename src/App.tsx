@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Compass,
   Monitor,
+  ScanLine,
   ShoppingBag,
   Smartphone,
   Tag,
@@ -25,6 +26,7 @@ import {
 } from './data/catalog';
 import {
   CartItem,
+  DeskAnalysisResult,
   MemberProfile,
   OrderRecord,
   OwnedVoucher,
@@ -38,6 +40,7 @@ import { ExploreView } from './components/ExploreView';
 import { DealsView } from './components/DealsView';
 import { ClubView } from './components/ClubView';
 import { AccountView } from './components/AccountView';
+import { WorkspaceDoctorView } from './components/WorkspaceDoctorView';
 import { ProductDetailSheet } from './components/ProductDetailSheet';
 import { CartDrawer } from './components/CartDrawer';
 import { MemberOnboarding } from './components/MemberOnboarding';
@@ -51,6 +54,7 @@ const STORAGE_KEYS = {
   activities: 'nhp_club_activities_v1',
   warranties: 'nhp_club_warranties_v1',
   orders: 'nhp_club_orders_v1',
+  aiScanUsed: 'nhp_club_ai_scan_v1',
 };
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -63,7 +67,15 @@ function readStorage<T>(key: string, fallback: T): T {
   }
 }
 
-const NAV_ITEMS: { id: TabId; label: string; icon: typeof Compass }[] = [
+const DESKTOP_NAV_ITEMS: { id: TabId; label: string; icon: typeof Compass }[] = [
+  { id: 'explore', label: 'Khám phá', icon: Compass },
+  { id: 'deals', label: 'Săn Deal', icon: Tag },
+  { id: 'ai-doctor', label: 'AI Soi Bàn', icon: ScanLine },
+  { id: 'club', label: 'VIP Club', icon: Award },
+  { id: 'account', label: 'Tài khoản', icon: User },
+];
+
+const MOBILE_BOTTOM_TABS: { id: TabId; label: string; icon: typeof Compass }[] = [
   { id: 'explore', label: 'Khám phá', icon: Compass },
   { id: 'deals', label: 'Săn Deal', icon: Tag },
   { id: 'club', label: 'VIP Club', icon: Award },
@@ -115,6 +127,11 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedVoucherId, setSelectedVoucherId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [hasUsedAiScan, setHasUsedAiScan] = useState<boolean>(() =>
+    readStorage<boolean>(STORAGE_KEYS.aiScanUsed, false)
+  );
+  const [lastDeskAnalysis, setLastDeskAnalysis] = useState<DeskAnalysisResult | null>(null);
+  const [lastDeskPreviewUrl, setLastDeskPreviewUrl] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -126,10 +143,21 @@ export default function App() {
       window.localStorage.setItem(STORAGE_KEYS.activities, JSON.stringify(pointActivities));
       window.localStorage.setItem(STORAGE_KEYS.warranties, JSON.stringify(warranties));
       window.localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders));
+      window.localStorage.setItem(STORAGE_KEYS.aiScanUsed, JSON.stringify(hasUsedAiScan));
     } catch {
       // Ignore storage quota errors in restricted frames
     }
-  }, [memberProfile, cart, points, tierPoints, ownedVouchers, pointActivities, warranties, orders]);
+  }, [
+    memberProfile,
+    cart,
+    points,
+    tierPoints,
+    ownedVouchers,
+    pointActivities,
+    warranties,
+    orders,
+    hasUsedAiScan,
+  ]);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -327,6 +355,28 @@ export default function App() {
     };
   };
 
+  const handleAiAnalysisComplete = (result: DeskAnalysisResult, previewUrl: string) => {
+    setLastDeskAnalysis(result);
+    setLastDeskPreviewUrl(previewUrl);
+    if (!hasUsedAiScan) {
+      setHasUsedAiScan(true);
+      setPoints((p) => p + 100);
+      setTierPoints((tp) => tp + 100);
+      setPointActivities((prev) => [
+        {
+          id: `pa-ai-${Date.now()}`,
+          label: 'Thưởng +100 điểm lần đầu AI Soi Góc Làm Việc',
+          date: '09/12/2026',
+          delta: 100,
+        },
+        ...prev,
+      ]);
+      setToastMessage('Đã phân tích xong (+100 điểm thưởng lần đầu)');
+    } else {
+      setToastMessage('Đã cập nhật kết quả phân tích góc làm việc');
+    }
+  };
+
   const handleResetDemo = () => {
     setMemberProfile(INITIAL_MEMBER_PROFILE);
     setShowOnboarding(false);
@@ -340,6 +390,9 @@ export default function App() {
     setWarranties(INITIAL_WARRANTIES);
     setOrders(INITIAL_ORDERS);
     setSelectedVoucherId(null);
+    setHasUsedAiScan(false);
+    setLastDeskAnalysis(null);
+    setLastDeskPreviewUrl(null);
     setToastMessage('Đã khôi phục dữ liệu mẫu ban đầu');
   };
 
@@ -411,6 +464,9 @@ export default function App() {
     setOrders([]);
     setCart([]);
     setSelectedVoucherId(welcomeVoucher.id);
+    setHasUsedAiScan(false);
+    setLastDeskAnalysis(null);
+    setLastDeskPreviewUrl(null);
     setActiveTab('explore');
     return newProfile;
   };
@@ -427,6 +483,7 @@ export default function App() {
           <ExploreView
             points={points}
             tierPoints={tierPoints}
+            hasUsedAiScan={hasUsedAiScan}
             isCompactViewport={isCompact}
             onSelectProduct={setSelectedProduct}
             onQuickAdd={handleQuickAdd}
@@ -437,6 +494,19 @@ export default function App() {
         return (
           <DealsView
             isCompactViewport={isCompact}
+            onSelectProduct={setSelectedProduct}
+            onQuickAdd={handleQuickAdd}
+          />
+        );
+      case 'ai-doctor':
+        return (
+          <WorkspaceDoctorView
+            hasUsedAiScan={hasUsedAiScan}
+            isCompactViewport={isCompact}
+            lastAnalysis={lastDeskAnalysis}
+            lastPreviewUrl={lastDeskPreviewUrl}
+            onBack={() => setActiveTab('explore')}
+            onAnalysisComplete={handleAiAnalysisComplete}
             onSelectProduct={setSelectedProduct}
             onQuickAdd={handleQuickAdd}
           />
@@ -483,9 +553,9 @@ export default function App() {
             Nhà Phụ Kiện
           </button>
 
-          {/* Zone 2: 4 Single-line Nav Links */}
+          {/* Zone 2: 5 Single-line Nav Links */}
           <nav className="flex items-center gap-6" aria-label="Điều hướng chính">
-            {NAV_ITEMS.map((item) => {
+            {DESKTOP_NAV_ITEMS.map((item) => {
               const active = activeTab === item.id;
               return (
                 <button
@@ -597,7 +667,7 @@ export default function App() {
                     Nhà Phụ Kiện
                   </span>
                   <span className="text-xs font-medium text-[#6B7280] truncate">
-                    {NAV_ITEMS.find((n) => n.id === activeTab)?.label}
+                    {DESKTOP_NAV_ITEMS.find((n) => n.id === activeTab)?.label}
                   </span>
                   <button
                     type="button"
@@ -624,7 +694,7 @@ export default function App() {
                   aria-label="Thanh điều hướng di động"
                   className="h-[62px] bg-white/95 backdrop-blur-md border-t border-black/[0.08] grid grid-cols-4 items-center shrink-0 z-20"
                 >
-                  {NAV_ITEMS.map((item) => {
+                  {MOBILE_BOTTOM_TABS.map((item) => {
                     const Icon = item.icon;
                     const active = activeTab === item.id;
                     return (
@@ -765,7 +835,7 @@ export default function App() {
               </button>
 
               <span className="text-xs font-medium text-[#6B7280] truncate">
-                {NAV_ITEMS.find((n) => n.id === activeTab)?.label}
+                {DESKTOP_NAV_ITEMS.find((n) => n.id === activeTab)?.label}
               </span>
 
               <button
@@ -792,7 +862,7 @@ export default function App() {
               aria-label="Điều hướng ứng dụng"
               className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 pb-safe bg-white/95 backdrop-blur-md border-t border-black/[0.08] grid grid-cols-4 items-center"
             >
-              {NAV_ITEMS.map((item) => {
+              {MOBILE_BOTTOM_TABS.map((item) => {
                 const Icon = item.icon;
                 const active = activeTab === item.id;
                 return (

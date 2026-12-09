@@ -1,4 +1,4 @@
-import { ArrowRight, Award, ShieldCheck, Truck } from 'lucide-react';
+import { ArrowRight, Award, ScanLine, ShieldCheck, Sparkles, Truck } from 'lucide-react';
 import { HERO_BANNER_IMAGE, PRODUCTS, formatVND, getMemberTier, getTierDiscountRate } from '../data/catalog';
 import { Product, TabId } from '../types/app';
 import { ProductCard } from './ProductCard';
@@ -6,6 +6,7 @@ import { ProductCard } from './ProductCard';
 interface ExploreViewProps {
   points: number;
   tierPoints: number;
+  hasUsedAiScan: boolean;
   isCompactViewport: boolean;
   onSelectProduct: (product: Product) => void;
   onQuickAdd: (product: Product) => void;
@@ -15,6 +16,7 @@ interface ExploreViewProps {
 export function ExploreView({
   points,
   tierPoints,
+  hasUsedAiScan,
   isCompactViewport,
   onSelectProduct,
   onQuickAdd,
@@ -110,6 +112,43 @@ export function ExploreView({
         >
           <span>Đổi Voucher ngay</span>
           <ArrowRight className="w-3.5 h-3.5" />
+        </button>
+      </section>
+
+      {/* Prominent AI Workspace Doctor Feature CTA */}
+      <section className="bg-white border border-[#1D4ED8]/20 rounded-3xl p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-xs">
+        <div className="flex items-start gap-4 min-w-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#111827] text-white flex items-center justify-center shrink-0">
+            <ScanLine className="w-6 h-6" />
+          </div>
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+              <span className="font-semibold text-[#1D4ED8] inline-flex items-center gap-1">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>AI Soi Ảnh Bàn Làm Việc</span>
+              </span>
+              {!hasUsedAiScan && (
+                <span className="font-mono tabular-nums font-semibold text-[#B45309]">
+                  · +100 điểm lần đầu
+                </span>
+              )}
+            </div>
+            <h2 className="font-display font-bold text-lg md:text-xl text-[#111827] leading-snug">
+              Chấm điểm góc làm việc & gợi ý Combo nâng cấp bằng AI
+            </h2>
+            <p className="text-xs md:text-sm text-[#6B7280] leading-relaxed max-w-xl">
+              Chụp ảnh góc setup thật hoặc chọn 1 trong 3 bàn mẫu để AI phát hiện lỗi công thái học, ánh sáng và kê đơn chuẩn gu.
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onNavigateTab('ai-doctor')}
+          className="min-h-[48px] px-5 py-3 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 active:scale-[0.98] transition-all"
+        >
+          <span>Soi góc làm việc ngay</span>
+          <ArrowRight className="w-4 h-4" />
         </button>
       </section>
 

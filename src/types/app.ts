@@ -1,8 +1,29 @@
-export type TabId = 'explore' | 'deals' | 'club' | 'account';
+export type TabId = 'explore' | 'deals' | 'ai-doctor' | 'club' | 'account';
 
 export type ProductCategory = 'all' | 'combo' | 'stand' | 'lighting' | 'care';
 
 export type MemberTier = 'Bạc' | 'Vàng' | 'Titan CNC';
+
+export interface DeskIssue {
+  area: string;
+  severity: 'Cao' | 'Trung bình' | 'Nhẹ';
+  detail: string;
+  impact: string;
+}
+
+export interface DeskAnalysisResult {
+  overallScore: number;
+  ergonomicsScore: number;
+  lightingScore: number;
+  aestheticsScore: number;
+  workspaceStyle: string;
+  summary: string;
+  issues: DeskIssue[];
+  recommendedComboId: string;
+  recommendedProductIds: string[];
+  recommendedReason: string;
+  recommendedColorNote: string;
+}
 
 export interface MemberProfile {
   fullName: string;
